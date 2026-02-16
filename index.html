@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطاقة تهنئة العيد</title>
+    <style>
+        body { text-align: center; font-family: Arial, sans-serif; }
+
+        @font-face {
+            font-family: 'Mada';
+            src: url('alfont_com_مدى-عريض.ttf') format('truetype');
+        }
+
+        #card-container { position: relative; display: inline-block; }
+        #name-input { margin: 10px; padding: 5px; font-size: 16px; }
+        #download-btn { padding: 10px 20px; background: green; color: white; border: none; cursor: pointer; }
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+    <h2>اكتب اسمك لتحصل على بطاقة تهنئة العيد</h2>
+    <input type="text" id="name-input" placeholder="اكتب اسمك هنا">
+    <button id="download-btn">تحميل البطاقة</button>
+    <br><br>
+    <div id="card-container">
+        <img id="card-image" src="eid_card.jpg" width="300" alt="بطاقة العيد"
+             onerror="alert('⚠️ خطأ: لم يتم العثور على الصورة! تأكد من وجود eid_card.jpg في نفس المجلد.')">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <script>
+        document.getElementById("download-btn").addEventListener("click", async function () {
+            let name = document.getElementById("name-input").value.trim();
+            if (!name) {
+                alert("يرجى إدخال الاسم أولاً");
+                return;
+            }
+
+            const madaFont = new FontFace('Mada', 'url(alfont_com_مدى-عريض.ttf)');
+            await madaFont.load();
+            document.fonts.add(madaFont);
+
+            let img = document.getElementById("card-image");
+            let canvas = document.getElementById("canvas");
+            let ctx = canvas.getContext("2d");
+
+            let scaleFactor = 5;
+            canvas.width = img.width * scaleFactor;
+            canvas.height = img.height * scaleFactor;
+
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "white"; // ✅ اللون الأبيض
+            ctx.textAlign = "center";
+            ctx.font = `${18 * scaleFactor}px 'Mada'`;
+            ctx.fillText(name, canvas.width / 2.1, canvas.height - 170);
+
+            let link = document.createElement("a");
+            link.download = "eid_card.png";
+            link.href = canvas.toDataURL("image/png", 1.0);
+            link.click();
+        });
+    </script>
+</body>
+</html>
